@@ -4,3 +4,5 @@ __pycache__/
 .venv/
 venv/
 .vscode/
+# cache brut DoltHub (les .csv.gz consolidés suffisent)
+data/dolthub/option_chain/

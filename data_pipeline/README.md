@@ -42,3 +42,21 @@ relancer le script chaque jour de bourse (ex. cron à 21h30 Paris). Chaque run c
 Limites : pas de contrôle formel d'arbitrage calendaire/papillon (à vérifier avant Dupire : ∂w/∂T ≥ 0) ;
 la grille extrapole au-delà des strikes cotés pour les maturités courtes ; les indices COR portent sur
 le S&P 500, pas sur le panier AAPL/MSFT/NVDA.
+
+## Historique d'options — DoltHub (`fetch_dolthub.py`)
+
+Source : base publique `post-no-preference/options` (API SQL DoltHub). Lancer :
+`python3 data_pipeline/fetch_dolthub.py` (reprenable ; ~2-3 h pour tout l'historique).
+
+| Fichier (`data/dolthub/`) | Contenu |
+|---|---|
+| `volatility_history.csv` | Vol implicite ATM (~30j) et vol historique quotidiennes, AAPL/MSFT/NVDA, depuis 02/2019 |
+| `{AAPL,MSFT,NVDA}_option_chain_history.csv.gz` | Bid/ask, vol implicite, greeks par contrat et par date |
+| `option_chain/<année>/<date>.csv` | Fichiers bruts par date (cache de reprise) |
+
+Colonnes `strike_adj`, `bid_adj`, `ask_adj` : ajustées des splits (AAPL 4:1 08/2020, NVDA 4:1 07/2021
+et 10:1 06/2024) pour être comparables aux prix Yahoo ; `strike`, `bid`, `ask` sont les valeurs cotées.
+
+Limites : 3-4 maturités courtes par jour (≤ ~6 semaines), ~50 strikes chacune ; fréquence
+hebdomadaire en 2019, ~3 jours/semaine (lun/mer/ven) 2020-2024, quotidienne depuis 2025 ;
+vol et greeks calculés par la source (méthode non documentée).
