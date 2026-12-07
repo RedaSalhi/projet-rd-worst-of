@@ -1,0 +1,22 @@
+{
+  "COR1M": {
+    "date": "2026-12-07",
+    "value": 18.770000457763672,
+    "n_obs_available": 1
+  },
+  "COR3M": {
+    "date": "2026-12-07",
+    "value": 17.649999618530273,
+    "n_obs_available": 1
+  },
+  "COR6M": {
+    "date": "2026-12-07",
+    "value": 19.1200008392334,
+    "n_obs_available": 1
+  },
+  "COR1Y": {
+    "date": "2026-12-07",
+    "value": 20.6200008392334,
+    "n_obs_available": 1
+  }
+}
