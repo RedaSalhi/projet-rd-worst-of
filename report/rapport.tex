@@ -1,0 +1,493 @@
+\documentclass[10pt,a4paper]{article}
+
+% ------------------------------------------------------------------ paquets
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scale=0.92]{sourcesanspro}
+\usepackage[a4paper,margin=2.1cm,top=2.3cm,bottom=2.2cm]{geometry}
+\usepackage{microtype,mathtools,booktabs,graphicx,xcolor,enumitem,caption,fancyhdr,titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{fontawesome5}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+% ------------------------------------------------------------------ couleurs : une seule couleur d'accent
+\definecolor{marine}{HTML}{14325C}
+\definecolor{marineclair}{HTML}{EEF2F8}
+\definecolor{encre}{HTML}{1E1E1E}
+\definecolor{gris}{HTML}{6B6B6B}
+\definecolor{filet}{HTML}{C9D1DC}
+\color{encre}
+
+% ------------------------------------------------------------------ titres
+\titleformat{\section}{\sffamily\large\bfseries\color{marine}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{encre}}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.3em}{0.5em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.3em}
+\captionsetup{font={footnotesize,sf},labelfont={bf,color=marine},labelsep=endash,margin=0.3cm,skip=4pt}
+\setlist{itemsep=0.15em,topsep=0.3em,leftmargin=1.4em}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+
+% ------------------------------------------------------------------ en-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{filet}\hrule width\headwidth height\headrulewidth}}
+\fancyhead[L]{\sffamily\scriptsize\color{gris}\textsc{Corrélation stochastique et options worst-of}}
+\fancyhead[R]{\sffamily\scriptsize\color{gris}Phase 2, rapport technique}
+\fancyfoot[L]{\sffamily\scriptsize\color{gris}Centrale Méditerranée\enspace·\enspace Projet R\&D 3A\enspace·\enspace Équipe Var Covar}
+\fancyfoot[R]{\sffamily\scriptsize\color{gris}\thepage}
+\fancypagestyle{premiere}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[L]{\sffamily\scriptsize\color{gris}Centrale Méditerranée\enspace·\enspace Projet R\&D 3A\enspace·\enspace Équipe Var Covar}
+  \fancyfoot[R]{\sffamily\scriptsize\color{gris}\thepage}}
+
+% ------------------------------------------------------------------ encadrés : un seul style, sobre
+\tcbset{encadre/.style={enhanced,breakable,colback=marineclair,colframe=marine,boxrule=0pt,leftrule=2pt,
+  arc=0pt,left=9pt,right=9pt,top=6pt,bottom=6pt,fonttitle=\sffamily\bfseries\footnotesize,
+  coltitle=marine,colbacktitle=marineclair,attach title to upper={\par\vspace{3pt}}}}
+\newtcolorbox{intuition}[1][]{encadre,title={\MakeUppercase{Intuition}#1}}
+\newtcolorbox{retenir}[1][]{encadre,title={\MakeUppercase{À retenir}#1}}
+\newtcolorbox{attention}[1][]{encadre,colback=white,colbacktitle=white,boxrule=0.4pt,colframe=filet,
+  leftrule=2pt,title={\MakeUppercase{Point de vigilance}#1}}
+\newtcbtheorem[number within=section]{prop}{Proposition}{enhanced,colback=white,colframe=marine,
+  boxrule=0.5pt,arc=0pt,fonttitle=\sffamily\bfseries\footnotesize,coltitle=white,colbacktitle=marine}{prop}
+
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\rhob}{\bar\rho_T}
+\input{generated/numbers.tex}
+
+\begin{document}
+\thispagestyle{premiere}
+
+% ================================================================== bloc de titre
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[marine] (current page.north west) rectangle ([yshift=-0.45cm]current page.north east);
+\end{tikzpicture}
+\vspace*{-0.4cm}
+{\sffamily
+\raisebox{-0.5\height}{\includegraphics[height=1.15cm]{img/logo_centrale_mediterranee.png}}\hfill
+{\footnotesize\bfseries\color{marine}PROJET R\&D 3A\enspace\textperiodcentered\enspace PHASE 2\enspace\textperiodcentered\enspace RAPPORT TECHNIQUE}\par
+\vspace{0.75cm}
+{\bfseries\fontsize{25}{29}\selectfont\color{marine}Quand la corrélation se met à bouger}\par
+\vspace{0.25cm}
+\begin{minipage}[c]{0.66\textwidth}
+{\large\color{gris}Valorisation et couverture d'un put worst-of sur Apple, Microsoft et Nvidia,
+sous corrélation constante et stochastique}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\textwidth}\raggedleft
+\raisebox{-0.5\height}{\includegraphics[height=0.62cm]{img/logo_apple.png}}\hspace{0.45cm}%
+\raisebox{-0.5\height}{\includegraphics[height=0.44cm]{img/logo_microsoft.png}}\hspace{0.45cm}%
+\raisebox{-0.5\height}{\includegraphics[height=0.33cm]{img/logo_nvidia.png}}
+\end{minipage}\par
+\vspace{0.45cm}
+{\color{filet}\rule{\textwidth}{0.5pt}}\par\vspace{0.1cm}
+{\small\color{encre}\textbf{Zohra El Ayadi}\enspace·\enspace\textbf{Fatima Ezzahra El Mouden}\enspace·\enspace\textbf{Aymane El Yousfy}\enspace·\enspace\textbf{Reda Salhi}}\par\vspace{0.05cm}
+{\small\color{gris}Référent : Naoufel Bouchareb (ENPC)\hfill Décembre 2026}\par
+\vspace{0.05cm}{\color{filet}\rule{\textwidth}{0.5pt}}\par
+}
+\vspace{0.5cm}
+
+\begin{tcolorbox}[enhanced,colback=marineclair,colframe=marineclair,arc=0pt,left=12pt,right=12pt,top=9pt,bottom=9pt]
+{\sffamily\bfseries\footnotesize\color{marine}RÉSUMÉ}\par\smallskip Un put worst-of paie si \emph{la pire} des actions d'un panier finit sous le strike.
+Son prix dépend donc fortement de la corrélation entre elles. Or la corrélation moyenne du panier
+Apple–Microsoft–Nvidia a oscillé entre \NumRhoMinHist{} et \NumRhoMaxHist{} selon les trimestres depuis 2015.
+Nous comparons un modèle où cette corrélation est fixe à un modèle où elle suit un processus aléatoire
+(transformation d'un processus d'Ornstein–Uhlenbeck), calibré sur ces données.
+\begin{itemize}[leftmargin=2.6em,itemsep=0.15em,labelsep=0.6em]
+  \item[\sffamily\bfseries\color{marine}H1] \textbf{Confirmée.} le prix baisse nettement quand la corrélation monte
+        (\NumPriceRhoZero{} du nominal à $\rho=0$, \NumPriceRhoNine{} à $\rho=0{,}9$).
+  \item[\sffamily\bfseries\color{marine}H2] \textbf{Confirmée, effet modeste.} à corrélation moyenne égale, rendre la corrélation aléatoire
+        \emph{abaisse} le prix (\NumPremCal{} avec les paramètres calibrés). Un résultat exact
+        (Monte-Carlo conditionnel) montre que c'est un effet de Jensen : le prix est concave en $\rho$.
+  \item[\sffamily\bfseries\color{marine}$\lambda$] \textbf{Le vrai levier} est la dépendance entre corrélation et marché : selon que la corrélation
+        monte ou baisse quand Apple chute, le prix varie de \NumLamNegEffect{} à $+$\NumLamPosEffect{}, bien plus que la stochasticité seule.
+  \item[\sffamily\bfseries\color{marine}H3–4] \textbf{Confirmées.} couvert avec les seules actions, le vendeur garde un risque
+        de corrélation résiduel (écart-type du P\&L $+$\NumStdRatioStoch{} à $+$\NumStdRatioConst{}), qu'aucun choix de delta n'élimine.
+\end{itemize}
+\end{tcolorbox}
+
+% ================================================================== 1
+\section{Pourquoi s'intéresser à la corrélation ?}
+
+Les produits structurés vendus aux particuliers et aux entreprises reposent très souvent sur un
+\emph{panier} d'actions et paient selon la performance de la \emph{pire} d'entre elles : c'est le
+principe du \emph{worst-of}. Nous étudions un put européen sur trois géants de la technologie
+(Apple, Microsoft et Nvidia), dont le payoff à la maturité $T$ s'écrit en performances :
+\begin{equation}
+  \text{Payoff}_T = \Bigl(K - \min_{i=1,2,3}\ \tfrac{S_i(T)}{S_i(0)}\Bigr)^{+}.
+  \label{eq:payoff}
+\end{equation}
+\textit{Deux écarts assumés par rapport à la note de cadrage.} Le panier passe de deux à trois actifs, plus
+proche des produits réels. Et le minimum porte sur les \emph{performances} et non sur les prix bruts : avec
+Nvidia à 130\,\$ et Microsoft à 451\,\$, le minimum des prix serait toujours Nvidia, et la corrélation ne
+jouerait plus aucun rôle.
+
+\begin{intuition}
+Imaginez trois actions qui bougent \emph{toujours ensemble} ($\rho=1$) : la pire n'est pas pire que les
+autres, et le worst-of se comporte comme un put ordinaire. Si au contraire elles sont indépendantes, il
+suffit que l'\emph{une des trois} chute pour que le put paie : il a trois chances de finir dans la monnaie.
+\textbf{Moins de corrélation, c'est plus de risque pour le vendeur, donc un put plus cher.}
+\end{intuition}
+
+En pratique, on fige la corrélation à une valeur constante. La figure~\ref{fig:hist} montre pourquoi
+c'est discutable : sur des fenêtres de trois mois, la corrélation moyenne du panier a varié de
+\NumRhoMinHist{} à \NumRhoMaxHist{}, autour d'une moyenne de \NumRhoMeanHist. Elle grimpe pendant les
+crises (mars 2020) et s'effondre lorsque chaque titre vit sa propre histoire (2026).
+
+\begin{figure}[h]
+  \centering\includegraphics[width=0.93\textwidth]{../results/figures/F1_correlation_historique.pdf}
+  \caption{Corrélation des rendements quotidiens du panier AAPL–MSFT–NVDA, 2015–2026. Bande claire : étendue
+  des trois paires ; trait : leur moyenne sur 63 jours glissants ; points : fenêtres disjointes utilisées pour
+  la calibration (\S\ref{sec:calib}). Données : Yahoo Finance.}
+  \label{fig:hist}
+\end{figure}
+
+\textbf{Question de recherche.} \emph{Dans quelle mesure modéliser la corrélation comme un processus
+stochastique, plutôt que comme une constante, change-t-il le prix et le risque de couverture du worst-of ?}
+Nous testons les quatre hypothèses de la note de cadrage : H1 (le prix dépend de $\rho$), H2 (à niveau
+moyen égal, la stochasticité change le prix), H3 (elle crée un risque non capté par les deltas) et H4
+(les erreurs de couverture diffèrent).
+
+% ================================================================== 2
+\section{Deux modèles, une seule différence}
+
+\paragraph{Modèle de référence.} Sous la probabilité risque-neutre, chaque action suit un Black–Scholes :
+\[
+  \frac{dS_i(t)}{S_i(t)} = r\,dt + \sigma_i\,dW_i(t),\qquad d\langle W_i,W_j\rangle_t=\rho\,dt\ \ (i\neq j),\quad \rho \text{ constant}.
+\]
+Les trois paires partagent la même corrélation $\rho$ (\emph{équicorrélation}). C'est un choix de
+parcimonie que les données autorisent : sur cinq ans, les corrélations des paires valent \NumCorrAB{}
+(AAPL–MSFT), \NumCorrAC{} (AAPL–NVDA) et \NumCorrBC{} (MSFT–NVDA). Les volatilités sont les volatilités
+implicites à la monnaie à un an observées le 7/12/2026 : $\sigma_{\text{AAPL}}=\NumSigA$,
+$\sigma_{\text{MSFT}}=\NumSigB$, $\sigma_{\text{NVDA}}=\NumSigC$ ; le taux est celui du Treasury à un an,
+$r=\NumRate$. L'option a pour maturité $T=1$ an et, sauf mention contraire, $K=100\,\%$.
+
+\paragraph{Corrélation stochastique.} On remplace $\rho$ par $\rho_t=g(X_t)$, où $X$ est un processus
+d'Ornstein–Uhlenbeck :
+\[
+  dX_t=\kappa(\theta-X_t)\,dt+\eta\,dB_t,\qquad g(x)=\tfrac14\bigl(1+3\tanh x\bigr)\in\left(-\tfrac12,\,1\right).
+\]
+$\kappa$ est la vitesse de rappel, $\theta$ le niveau d'équilibre, $\eta$ l'intensité des chocs. La note de
+cadrage proposait $\rho_t=\tanh X_t$, adapté à deux actifs. À trois actifs, une matrice d'équicorrélation n'est
+valide (définie positive) que si $\rho>-\tfrac12$, puisque ses valeurs propres sont $1+2\rho$ et $1-\rho$ :
+$g$ est simplement la tangente hyperbolique ramenée sur cet intervalle. \textbf{Cas de base} : $B$ est
+indépendant des actions. En extension, on autorise $\lambda=\operatorname{corr}(dB,dW_{\text{AAPL}})\neq 0$ :
+avec $\lambda<0$, la corrélation monte quand Apple baisse, comme on l'observe en période de crise.
+
+\begin{tcolorbox}[enhanced,sidebyside,lefthand width=6.3cm,colback=marineclair,colframe=marine,boxrule=0pt,leftrule=2pt,arc=0pt,
+  sidebyside gap=10pt,left=6pt,right=8pt,top=6pt,bottom=6pt]
+  \includegraphics[height=2.6cm]{img/ornstein_nb.jpg}\hspace{2pt}\includegraphics[height=2.6cm]{img/uhlenbeck_nb.jpg}\\[-1pt]
+  {\sffamily\tiny\color{gris} L.\,S. Ornstein, 1927 (domaine public) ; G.\,E. Uhlenbeck (Univ. of Michigan, CC BY 4.0)}
+\tcblower
+  {\sffamily\bfseries\footnotesize\color{marine}UN PROCESSUS VENU DE LA PHYSIQUE}\par\smallskip
+  \small En 1930, les physiciens néerlandais Leonard Ornstein et George Uhlenbeck décrivent la vitesse d'une
+  particule soumise à l'agitation thermique et freinée par la viscosité du fluide : elle fluctue, mais revient
+  toujours vers zéro. Le même mécanisme (des chocs aléatoires et une force de rappel) décrit bien une
+  corrélation qui s'écarte de sa moyenne pendant une crise puis y revient.
+\end{tcolorbox}
+
+% ================================================================== 3
+\section{Méthode : un résultat exact qui simplifie tout}
+
+\subsection{Formule fermée à corrélation constante}
+À corrélation constante, le put worst-of a une formule fermée, qui généralise Stulz (1982) à
+$n$ actifs (Johnson, 1987). Notons $m=\min_i S_i(T)$ et écrivons le payoff
+$(K-m)^+ = K\,\mathbf 1_{\{m\le K\}}-\sum_i S_i(T)\,\mathbf 1_{\{S_i(T)=m\le K\}}$. En changeant de numéraire
+pour chaque terme,
+\begin{equation}
+  P = Ke^{-rT}\,\mathbb{Q}(m\le K)\;-\;\sum_{i=1}^{3} S_i(0)\;\mathbb{Q}^{i}\bigl(S_i(T)=m,\ S_i(T)\le K\bigr),
+  \label{eq:johnson}
+\end{equation}
+où $\mathbb{Q}^i$ est la probabilité de numéraire $S_i$. Chaque probabilité est une fonction de répartition
+gaussienne \emph{trivariée}, que nous calculons par quadrature de Gauss–Legendre imbriquée
+(intégrale de lois bivariées). Le prix est homogène de degré 1 en $(S_1,S_2,S_3,K)$, si bien que les deltas
+se lisent directement dans~\eqref{eq:johnson} : $\partial P/\partial S_i=-\mathbb{Q}^{i}(\cdot)$.
+
+\subsection{La clé : conditionner par la trajectoire de la corrélation}
+
+\begin{prop}{Monte-Carlo conditionnel}{cond}
+Si $B$ est indépendant des actions, alors, sachant toute la trajectoire $(\rho_t)_{t\le T}$, le vecteur
+$(\ln S_i(T))_{i=1,2,3}$ est gaussien, avec les mêmes variances que dans le modèle constant et les covariances
+$\sigma_i\sigma_j\int_0^T\rho_t\,dt = \sigma_i\sigma_j\,T\,\rhob$, où $\rhob=\tfrac1T\int_0^T\rho_t\,dt$. Par conséquent
+\[
+  V_{\text{stoch}} \;=\; \E\bigl[\,V_{\text{formule}}(\rhob)\,\bigr].
+\]
+\end{prop}
+\textit{Idée de preuve.} À chaque instant, les chocs s'écrivent $dW=A(\rho_t)\,dZ$ avec $Z$ brownien standard
+indépendant de $\rho$ et $A(\rho)A(\rho)^\top$ la matrice d'équicorrélation, \emph{linéaire} en $\rho$. Sachant
+$\rho$, les $W_i(T)$ sont des intégrales de Wiener à intégrand déterministe, donc gaussiennes, de covariance
+$\int_0^T\rho_t\,dt$.\hfill$\square$
+
+Ce résultat repose sur le fait qu'une \emph{seule} corrélation est commune aux trois paires. Il a trois
+conséquences :
+\begin{enumerate}
+  \item \textbf{Calcul rapide et précis} : on ne simule que la corrélation, puis on applique la formule
+        fermée (tabulée en $\rho$ et interpolée). Le bruit de simulation des actions disparaît.
+  \item \textbf{H2 devient un effet de Jensen.} Un développement à l'ordre 2 autour de $\rho_0=\E[\rhob]$ donne
+        \begin{equation}
+          V_{\text{stoch}}-V(\rho_0)\;\approx\;\tfrac12\,\partial^2_{\rho}V(\rho_0)\,\operatorname{Var}(\rhob).
+          \label{eq:jensen}
+        \end{equation}
+        Le signe de l'écart est celui de la \emph{convexité} du prix en $\rho$, et sa taille est proportionnelle à
+        la variance de la corrélation \emph{moyenne} (et non instantanée).
+  \item \textbf{Un étalon exact} pour valider le Monte-Carlo complet, indispensable dès que $\lambda\ne0$.
+\end{enumerate}
+
+\begin{attention}[ : comparer à « niveau moyen égal »]
+$\E[g(X)]\neq g(\E X)$ : choisir $\theta=g^{-1}(0{,}5)$ ne donne \emph{pas} une corrélation moyenne de 0,5. Pour
+comparer les deux modèles à niveau moyen égal, nous ajustons $\theta$ pour que $\E[\rhob]$ égale exactement la
+corrélation du modèle constant. $\E[\rhob]$ se calcule sans simulation, car $X_t$ est gaussien (quadrature de
+Gauss–Hermite). Sans cette précaution, on confondrait l'effet de la stochasticité avec un simple décalage du
+niveau ; pour $\kappa=2$, $\eta=1$, l'écart sur $\theta$ atteint \NumThetaShift.
+\end{attention}
+
+\subsection{Validation du moteur}
+Le code (package Python \texttt{worstof}) est couvert par 11 tests automatiques, tous réussis. Les plus
+parlants : la loi trivariée concorde avec \texttt{scipy} à $2\cdot10^{-6}$ près ; la formule à trois actifs
+\emph{retombe exactement} sur celle de Stulz à deux actifs quand la troisième action est très au-dessus des
+autres ($|\text{écart}|<10^{-9}$), ce qui valide la dérivation de~\eqref{eq:johnson} ; elle concorde avec un
+Monte-Carlo de $10^6$ trajectoires sur 12 couples $(K,\rho)$ (écart maximal \NumMaxZ{} erreurs-types) et respecte
+les bornes d'arbitrage $\max_i P_i\le P_{\text{WO}}\le\sum_i P_i$. Les deltas concordent avec les différences
+finies, le Monte-Carlo conditionnel avec le Monte-Carlo complet, et l'on retrouve le modèle constant quand
+$\eta\to0$. L'erreur décroît en $N^{-1/2}$ (figure~\ref{fig:conv}) ; de 4 à 252 pas de temps, le prix
+stochastique varie de moins de \NumDtSpread{} points de base : nous retenons une grille hebdomadaire (52 pas).
+
+% ================================================================== 4
+\section{Calibration sur le panier}\label{sec:calib}
+
+Nous mesurons la corrélation moyenne des trois paires sur des fenêtres \emph{disjointes} de $n$ jours, puis
+nous la ramenons à l'échelle de $X$ par $z=g^{-1}(\hat\rho)$. Sur une grille de pas $\Delta$, l'OU devient un
+AR(1) de coefficient $b=e^{-\kappa\Delta}$. Mais $\hat\rho$ est mesuré avec un bruit (de variance
+$\approx(1-\rho^2)^2/n$, transportée par $g^{-1}$) qui biaise $b$ vers 0, donc $\kappa$ vers le haut. Nous le
+corrigeons par le ratio de fiabilité $\operatorname{Var}(X)/\operatorname{Var}(z)$, puis
+$\eta=\sqrt{2\kappa\operatorname{Var}(X)}$.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+Fenêtre & Obs. & $\kappa$ & $\theta$ & $\eta$ & $g(\theta)$ & Demi-vie (mois)\\
+\midrule
+\tabinput{generated/tab_calib.tex}
+\bottomrule
+\end{tabular}
+\caption{Paramètres OU estimés sur le panier AAPL–MSFT–NVDA, 2015–2026. Cas central : fenêtre de 63 jours.}
+\label{tab:calib}
+\end{table}
+
+Le niveau $\theta$ est stable, mais $\kappa$ dépend de l'échelle d'observation (\NumKappaShort{} à 21 jours,
+\NumKappaLong{} à 126 jours). \textbf{La corrélation vit à plusieurs échelles de temps} : des secousses
+rapides qui se résorbent en quelques semaines, et des régimes plus lents. Un OU unique ne peut pas
+reproduire les deux. Nous retenons la fenêtre de 63 jours ($\kappa=\NumKappaCal$, $\theta=\NumThetaCal$,
+$\eta=\NumEtaCal$, demi-vie de \NumHalfLife{} mois), qui correspond à l'horizon trimestriel d'un produit
+d'un an.
+
+% ================================================================== 5
+\section{Résultats}
+
+\subsection{H1 : le prix dépend fortement de la corrélation}
+
+\begin{figure}[h]
+  \centering\includegraphics[width=\textwidth]{../results/figures/F2_prix_et_convexite_vs_rho.pdf}
+  \caption{(a) Prix du put worst-of (formule fermée) en fonction de l'équicorrélation, pour trois strikes.
+  (b) Dérivée seconde $\partial^2V/\partial\rho^2$ à la monnaie, sur $\rho\in[-0{,}4\,;\,0{,}9]$ : elle est
+  négative (prix concave) sur toute la zone utile. La bande bleu clair contient 90\,\% des corrélations moyennes
+  $\rhob$ simulées dans le cas calibré.}
+  \label{fig:rho}
+\end{figure}
+
+À la monnaie, le prix passe de \NumPriceRhoZero{} du nominal pour $\rho=0$ à \NumPriceRhoHalf{} pour
+$\rho=0{,}5$, puis \NumPriceRhoNine{} pour $\rho=0{,}9$ (figure~\ref{fig:rho}). C'est cher : avec trois
+actions dont Nvidia (volatilité \NumSigC), la pire performance a de bonnes chances d'être nettement négative.
+La sensibilité $\partial V/\partial\rho$ vaut \NumCorrVegaHalf{} en $\rho=0{,}5$ : une erreur de 0,1 sur la
+corrélation coûte environ un point de prime. \textbf{H1 est confirmée.} Le vendeur du put est
+\emph{short corrélation} : il perd si elle baisse. Surtout, la courbe est \textbf{concave} sur toute la zone qui compte ($\rho$ entre $-0{,}1$ et $0{,}9$
+environ, qui contient 90\,\% des corrélations moyennes simulées avec les paramètres calibrés), et de plus en
+plus quand $\rho$ monte à la monnaie ($\partial^2_\rho V=$\,\NumCorrGammaNine{} en $\rho=0{,}9$). C'est ce qui
+détermine le signe de H2. La convexité ne change de signe qu'aux bords : près de $\rho=-\tfrac12$, et pour un
+strike de 90\,\% au-delà de $\rho\approx0{,}9$. Un panier presque parfaitement corrélé ferait donc exception.
+
+\subsection{H2 : la stochasticité abaisse le prix, mais peu}
+
+\begin{figure}[h]
+  \centering\includegraphics[width=0.66\textwidth]{../results/figures/F3_prime_vs_eta.pdf}
+  \caption{Écart de prix entre le modèle stochastique et le modèle constant, à $\E[\rhob]=0{,}5$ fixé. Points :
+  Monte-Carlo conditionnel ($4\cdot10^5$ trajectoires ; barres : intervalles de confiance à 95\,\%) ;
+  tirets : approximation~\eqref{eq:jensen}.}
+  \label{fig:h2}
+\end{figure}
+
+À corrélation moyenne égale, le prix stochastique est \textbf{toujours inférieur} au prix constant
+(figure~\ref{fig:h2}). L'écart croît avec $\eta$ et décroît avec $\kappa$ : une corrélation qui revient vite
+à sa moyenne fluctue beaucoup instant par instant, mais sa \emph{moyenne} sur un an varie peu. Pour
+$\kappa=2,\ \eta=1$, l'écart est de \NumPremKtwoEone{} du prix ; il atteint \NumPremWorst{} dans le cas le
+plus extrême testé ($\kappa=\NumPremWorstKappa$, $\eta=\NumPremWorstEta$). L'approximation de Jensen
+reproduit le Monte-Carlo avec une erreur relative médiane de \NumJensenMedRelErr{} : \textbf{l'effet de la
+stochasticité s'explique entièrement par la concavité du prix}.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{ccccccc}
+\toprule
+$K$ & $\E[\rhob]$ & Prix constant (\%) & Prix stoch. (\%) & Écart (pb) & Jensen (pb) & Écart relatif\\
+\midrule
+\tabinput{generated/tab_prime.tex}
+\bottomrule
+\end{tabular}
+\caption{Écart de prix selon le strike et le niveau moyen de corrélation ($\kappa=2$, $\eta=1$).
+pb : points de base du nominal.}
+\label{tab:prime}
+\end{table}
+
+Avec les paramètres calibrés, la corrélation moyenne sur un an reste très incertaine : 90\,\% des
+scénarios ont $\rhob$ entre \NumRhoBarQlow{} et \NumRhoBarQhigh. Pourtant, l'effet sur le prix n'est que de
+\NumPremCal{} du prix (\NumPriceStochCal{} contre \NumPriceConstCal, soit \NumPremCalAbs{} points de base du
+nominal). \textbf{H2 est confirmée qualitativement, mais l'effet est faible} : une simple erreur de 0,1 sur le
+niveau de corrélation coûte environ trente fois plus.
+
+\begin{intuition}[ : pourquoi un effet si petit ?]
+Le prix dépend presque linéairement de $\rho$ autour de 0,5. Les scénarios où la corrélation est plus
+haute que prévu et ceux où elle est plus basse se compensent presque. Seule la courbure, faible, laisse
+un résidu.
+\end{intuition}
+
+\subsection{Le vrai levier : la corrélation entre la corrélation et le marché}
+
+Si l'on relâche l'hypothèse d'indépendance, la proposition~\ref{prop:cond} ne s'applique plus : nous
+utilisons le Monte-Carlo complet, avec les mêmes tirages pour toutes les valeurs de $\lambda$, ce qui
+permet de mesurer les écarts avec une grande précision.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{ccccc}
+\toprule
+$\lambda=\operatorname{corr}(dB,dW_{\text{AAPL}})$ & Prix (\%) & Écart vs $\lambda=0$ (pb) & Erreur-type (pb) & Écart vs constant\\
+\midrule
+\tabinput{generated/tab_lambda.tex}
+\bottomrule
+\end{tabular}
+\caption{Paramètres calibrés, Monte-Carlo complet ($4\cdot10^5$ trajectoires, tirages communs).}
+\label{tab:lambda}
+\end{table}
+
+L'effet de $\lambda$ (de \NumLamNegEffect{} à $+$\NumLamPosEffect{} entre $\lambda=-0{,}5$ et $+0{,}5$, pour
+une erreur-type de \NumLamSe) est \textbf{plusieurs fois plus grand} que celui de la stochasticité seule.
+Le mécanisme : avec $\lambda<0$, la corrélation monte dans les scénarios où Apple chute, c'est-à-dire
+précisément ceux où le put a des chances de payer ; or une corrélation plus forte réduit le payoff du
+worst-of. \textbf{Ce qui compte n'est pas tant que la corrélation bouge, mais \emph{quand} elle bouge.}
+
+\subsection{H3–H4 : un risque que les actions ne couvrent pas}
+
+Le vendeur encaisse la prime puis couvre chaque semaine avec les trois actions (couverture en delta
+autofinancée). Nous simulons \NumHedgeN{} trajectoires du monde à corrélation stochastique calibré et
+comparons trois deltas : celui du modèle constant (corrélation figée à $\E[\rhob]=\NumRhoC$), celui du
+modèle constant re-marqué avec la corrélation observée $\rho_t$, et celui du modèle stochastique. Pour ce
+dernier, nous utilisons la formule fermée évaluée en $\E[\bar\rho_{t,T}\mid X_t]$ (calculée exactement) :
+c'est une approximation d'ordre 1 de $\E[\partial_S V(\bar\rho_{t,T})\mid X_t]$, justifiée par la petitesse de
+l'effet de Jensen et vérifiée en $t=0$ (écart maximal de \NumDeltaGap{} sur les deltas). Un \emph{témoin}, c'est-à-dire un
+monde à corrélation réellement constante couvert avec le bon delta, isole l'erreur due à la seule
+couverture hebdomadaire.
+
+\begin{figure}[h]
+  \centering\includegraphics[width=\textwidth]{../results/figures/F4_couverture_pnl.pdf}
+  \caption{(a) Densité du P\&L final du vendeur couvert : le témoin (corrélation réellement constante,
+  en gris) est nettement plus resserré que les deux stratégies en monde stochastique, presque indiscernables
+  entre elles. (b) P\&L moyen (delta stochastique) par décile de corrélation moyenne réalisée : le vendeur
+  gagne quand la corrélation finit au-dessus de celle utilisée pour la prime, et perd en dessous.}
+  \label{fig:hedge}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lccccc}
+\toprule
+Stratégie (\% du nominal) & Moyenne & Écart-type & VaR 5\,\% & ES 5\,\% & Écart-type / témoin\\
+\midrule
+\tabinput{generated/tab_hedge.tex}
+\bottomrule
+\end{tabular}
+\caption{P\&L de couverture actualisé, rééquilibrage hebdomadaire, \NumHedgeN{} trajectoires.}
+\label{tab:hedge}
+\end{table}
+
+Trois constats (tableau~\ref{tab:hedge}, figure~\ref{fig:hedge}) :
+\begin{itemize}
+  \item \textbf{H3 confirmée.} Dès que la corrélation est aléatoire, l'écart-type du P\&L augmente de
+        \NumStdRatioStoch{} à \NumStdRatioConst{} par rapport au témoin, \emph{quel que soit le delta utilisé}.
+        Ce surplus est du risque de corrélation : la pente du P\&L en $\rhob$ (\NumSlopeStoch{} points de
+        nominal par unité de corrélation) a le signe attendu pour un vendeur short corrélation.
+  \item \textbf{H4 nuancée.} Le delta du modèle stochastique fait légèrement mieux, mais l'essentiel du
+        risque demeure. Il n'existe que trois instruments de couverture pour quatre sources d'aléa
+        ($W_1$, $W_2$, $W_3$, $B$) : le marché est incomplet, et aucun choix de delta ne neutralise $B$.
+  \item \textbf{La corrélation réalisée n'explique qu'une partie du P\&L} ($R^2=\NumRtwoStoch$) : le moment
+        où la corrélation bouge, par rapport à la position des actions et au gamma de l'option, compte
+        autant que son niveau moyen.
+\end{itemize}
+
+% ================================================================== 6
+\section{Discussion}
+
+\begin{table}[h]\centering\small
+\begin{tabular}{p{1.4cm}p{4.2cm}p{9.8cm}}
+\toprule
+Hypothèse & Verdict & Ce que montrent nos résultats\\
+\midrule
+H1 & \textbf{Confirmée} & Prix décroissant en $\rho$, concave sur la zone utile ; $\partial V/\partial\rho=$\,\NumCorrVegaHalf{} à la monnaie.\\
+H2 & \textbf{Confirmée}, effet faible & Écart négatif, expliqué par la formule~\eqref{eq:jensen} ; \NumPremCal{} au calibrage.\\
+H3 & \textbf{Confirmée} & Écart-type du P\&L $+$\NumStdRatioStoch{} à $+$\NumStdRatioConst{} ; risque non couvrable avec les actions.\\
+H4 & \textbf{Nuancée} & Les erreurs diffèrent, mais le meilleur delta n'apporte qu'un gain marginal.\\
+\bottomrule
+\end{tabular}
+\caption{Bilan des hypothèses de la note de cadrage.}
+\end{table}
+
+\paragraph{Compromis entre richesse et simplicité} (quatrième question de la note). Pour \emph{valoriser}
+ce produit, un modèle constant correctement calé sur la corrélation moyenne attendue suffit presque :
+l'erreur (\NumPremCalAbs{} pb) est bien plus petite que l'incertitude sur le niveau de corrélation lui-même. Le modèle stochastique devient indispensable pour \emph{mesurer le
+risque} (réserves, limites de corrélation) et dès qu'on veut représenter le lien entre corrélation et
+marché ($\lambda$), qui domine l'effet de prix. Grâce à la proposition~\ref{prop:cond}, son coût
+numérique reste modeste, à condition de garder une corrélation commune : avec trois corrélations
+distinctes et stochastiques, il faudrait un modèle matriciel (Wishart) et l'on perdrait cette simplicité.
+
+\paragraph{Limites.} Volatilités constantes, alors qu'en pratique vols et corrélations montent ensemble en
+crise ; équicorrélation, qui ignore que la paire AAPL–NVDA est un peu moins corrélée que les autres ; un OU
+unique, alors que la calibration révèle plusieurs échelles de temps ; corrélation supposée observable par le
+couvreur ; pas de coûts de transaction ; calibration historique (sous $\mathbb{P}$), alors qu'un prix de
+marché requerrait une corrélation implicite (sous $\mathbb{Q}$), non disponible gratuitement pour ce panier.
+
+\paragraph{Suite (phase 3).} (i) Couvrir aussi la corrélation avec un instrument supplémentaire (un autre
+worst-of ou une option sur panier) et mesurer la part de risque éliminée ; (ii) estimer $\lambda$ sur
+données ; (iii) étendre à un autocallable, où la dépendance au chemin devrait amplifier l'effet de la
+stochasticité ; (iv) relâcher l'équicorrélation avec un cadre de Wishart (Da Fonseca et al., 2007).
+
+\begin{retenir}
+Faire varier la corrélation au hasard change peu le prix d'un put worst-of : l'effet est exactement un
+effet de Jensen, que l'on calcule. Elle change en revanche son \emph{risque} : un vendeur couvert avec les
+seules actions conserve une exposition à la corrélation qu'aucun delta n'élimine. Et le paramètre qui
+compte le plus est celui qu'un modèle constant ne peut pas représenter : le lien entre la corrélation et
+la direction du marché.
+\end{retenir}
+
+% ================================================================== références
+\vspace{-0.3em}
+{\small
+\paragraph{Références}
+\begin{itemize}[leftmargin=1em,itemsep=0pt,label={}]
+\item Da Fonseca, J., Grasselli, M., Tebaldi, C. (2007). \emph{Option pricing when correlations are stochastic: an analytical framework.} ESILV RR-33.
+\item Johnson, H. (1987). Options on the maximum or the minimum of several assets. \emph{Journal of Financial and Quantitative Analysis}, 22(3), 277–283.
+\item Marabel Romo, J. (2012). \emph{Worst-of options and correlation skew under a stochastic correlation framework.} SSRN 2052214.
+\item Stulz, R. (1982). Options on the minimum or the maximum of two risky assets. \emph{Journal of Financial Economics}, 10(2), 161–185.
+\item Uhlenbeck, G.\,E., Ornstein, L.\,S. (1930). On the theory of the Brownian motion. \emph{Physical Review}, 36(5), 823–841.
+\end{itemize}
+\textbf{Données} : Yahoo Finance (prix, options), FRED (taux). \textbf{Code et résultats} : package \texttt{worstof},
+\texttt{experiments/run\_all.py} (toutes les figures et tables sont reproductibles, graines fixées).
+\textbf{Images} : Wikimedia Commons : logo Centrale Méditerranée (CC BY-SA 3.0), logos Apple, Microsoft et Nvidia (domaine public, marques de leurs détenteurs) ; L.\,S. Ornstein
+(1927, domaine public) ; G.\,E. Uhlenbeck (University of Michigan News and Information Services, CC BY 4.0).\par}
+
+\begin{figure}[h]
+  \centering\includegraphics[width=0.5\textwidth]{../results/figures/F6_convergence_mc.pdf}
+  \caption{Annexe : convergence du Monte-Carlo vers la formule fermée ($\rho=0{,}5$, à la monnaie). RMSE estimée sur 20 graines indépendantes (8 pour $N\approx10^6$, d'où un dernier point plus bruité).}
+  \label{fig:conv}
+\end{figure}
+
+\end{document}

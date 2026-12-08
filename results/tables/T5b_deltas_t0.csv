@@ -1,0 +1,3 @@
+model,delta_AAPL,delta_MSFT,delta_NVDA,corr_vega
+constant (= stochastique ordre 1 en t=0),-0.11062991075577726,-0.15452552062971386,-0.24093972369856884,-0.09303722189046848
+stochastique exact E[Delta(rho_bar)],-0.10967560423994058,-0.15362615808483476,-0.24200166615109434,

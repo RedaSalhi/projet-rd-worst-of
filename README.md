@@ -1,7 +1,18 @@
 # Worst-of call : impact de la corrélation et de la volatilité
 
-Projet R&D : pricing et hedging d'un call worst-of sur un panier **AAPL / MSFT / NVDA**, sous trois
-modèles de volatilité (historique, locale, stochastique).
+Projet R&D : pricing et hedging d'un put worst-of sur un panier **AAPL / MSFT / NVDA**, sous corrélation
+constante et stochastique (voir la note de cadrage).
+
+**Phase 2 (étude et modélisation)** :
+- rapport technique : [report/rapport.pdf](report/rapport.pdf) (source LaTeX `report/rapport.tex`) ;
+- journal de bord : [docs/journal_de_bord.md](docs/journal_de_bord.md) ;
+- prototype Python : package [worstof/](worstof/) (formule fermée à 3 actifs, Monte-Carlo complet et conditionnel,
+  calibration, couverture), tests dans [tests/](tests/) ;
+- résultats : `python3 experiments/run_all.py` → [results/](results/) (figures, tableaux, `summary.json`),
+  puis `python3 report/make_numbers.py` et `latexmk -pdf rapport.tex` dans `report/`.
+
+La suite de ce document décrit les données de marché (le plan initial à trois modèles de volatilité a été
+remplacé par le périmètre de la note de cadrage ; les surfaces implicites restent disponibles en extension).
 
 Payoff étudié :
 
@@ -24,7 +35,7 @@ données : son contenu, sa provenance et son utilité dans le projet.
 |---|---|---|---|
 | Prix des actions | [Yahoo Finance](https://finance.yahoo.com) | 2015 → aujourd'hui, quotidien | Vols et corrélations historiques, backtest |
 | Surface de vol implicite (snapshot) | Yahoo Finance (cotations [OPRA](https://www.opraplr.com)) | Jour du téléchargement | Calibration vol locale (Dupire) et Heston |
-| Historique d'options | [DoltHub — post-no-preference/options](https://www.dolthub.com/repositories/post-no-preference/options) | 02/2019 → 12/2026 | Évolution de la vol implicite, backtest du hedging |
+| Historique d'options | [DoltHub : post-no-preference/options](https://www.dolthub.com/repositories/post-no-preference/options) | 02/2019 → 12/2026 | Évolution de la vol implicite, backtest du hedging |
 | Indices de vol implicite | [Cboe](https://www.cboe.com/us/indices/), via Yahoo Finance | 2016 → aujourd'hui | Comparaison vol implicite / réalisée |
 | Corrélation implicite | [Cboe COR indices](https://www.cboe.com/us/indices/), via Yahoo Finance | Jour du téléchargement | Ordre de grandeur de la corrélation implicite |
 | Taux sans risque | [FRED (Fed de St. Louis)](https://fred.stlouisfed.org) | 2015 → aujourd'hui | Actualisation, drift risque-neutre |
@@ -107,7 +118,7 @@ relancer `python3 data_pipeline/fetch_data.py --skip-history` chaque jour de bou
 **Fichiers :** [data/dolthub/](data/dolthub/) : `{AAPL,MSFT,NVDA}_option_chain_history.csv.gz`,
 `volatility_history.csv`
 
-**Source :** [DoltHub — post-no-preference/options](https://www.dolthub.com/repositories/post-no-preference/options),
+**Source :** [DoltHub : post-no-preference/options](https://www.dolthub.com/repositories/post-no-preference/options),
 une base de données publique et gratuite de chaînes d'options sur les actions américaines, interrogée via son
 API SQL.
 
